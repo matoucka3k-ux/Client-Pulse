@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClientPulse — Gardez vos clients. Automatiquement.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c14;
+  --bg2:#0d1220;
+  --surface:#111827;
+  --surface2:#161f30;
+  --border:#1e2d45;
+  --border2:#253550;
+  --blue:#3b82f6;
+  --blue-bright:#60a5fa;
+  --blue-glow:rgba(59,130,246,0.15);
+  --blue-glow2:rgba(59,130,246,0.08);
+  --cyan:#06b6d4;
+  --green:#10b981;
+  --red:#ef4444;
+  --yellow:#f59e0b;
+  --text:#f1f5f9;
+  --text2:#94a3b8;
+  --text3:#475569;
+  --white:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* BACKGROUND MESH */
+.bg-mesh{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59,130,246,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(6,182,212,0.07) 0%, transparent 60%);
+}
+
+/* GRID LINES */
+.bg-grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 100% 60% at 50% 0%, black 0%, transparent 100%);
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:60px;
+  background:rgba(8,12,20,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+}
+.logo{
+  font-size:1.2rem;font-weight:800;
+  background:linear-gradient(135deg,#60a5fa,#06b6d4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;letter-spacing:-0.02em;
+}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-link{font-size:0.85rem;font-weight:500;color:var(--text2);text-decoration:none;transition:color 0.15s}
+.nav-link:hover{color:var(--text)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.nav-ghost{
+  font-size:0.85rem;font-weight:500;color:var(--text2);
+  text-decoration:none;padding:7px 16px;border-radius:7px;
+  border:1px solid var(--border2);background:transparent;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.15s;
+}
+.nav-ghost:hover{color:var(--text);border-color:var(--blue)}
+.nav-cta{
+  font-size:0.85rem;font-weight:600;color:var(--white);
+  padding:8px 18px;border-radius:7px;border:none;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  box-shadow:0 0 20px rgba(59,130,246,0.3);
+  transition:all 0.2s;
+}
+.nav-cta:hover{box-shadow:0 0 28px rgba(59,130,246,0.5);transform:translateY(-1px)}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;z-index:1;
+  padding:140px 40px 100px;
+  text-align:center;
+  max-width:900px;margin:0 auto;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);
+  color:var(--blue-bright);font-size:0.78rem;font-weight:600;
+  padding:6px 14px;border-radius:100px;margin-bottom:32px;
+  animation:fadeUp 0.6s ease both;letter-spacing:0.01em;
+}
+.pulse-dot{
+  width:7px;height:7px;background:var(--blue);border-radius:50%;
+  box-shadow:0 0 6px var(--blue);animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+
+.hero h1{
+  font-size:clamp(3rem,6.5vw,5.2rem);
+  font-weight:800;line-height:1.06;letter-spacing:-0.04em;
+  color:var(--white);margin-bottom:24px;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 .grad{
+  background:linear-gradient(135deg,#60a5fa 0%,#06b6d4 50%,#3b82f6 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.1rem;color:var(--text2);max-width:560px;margin:0 auto 48px;
+  line-height:1.75;font-weight:400;animation:fadeUp 0.6s 0.18s ease both;
+}
+.hero-form-wrap{animation:fadeUp 0.6s 0.26s ease both}
+.hero-form{
+  display:inline-flex;gap:8px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;padding:6px;max-width:480px;width:100%;
+}
+.hero-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-size:0.9rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  padding:10px 14px;
+}
+.hero-input::placeholder{color:var(--text3)}
+.hero-btn{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);color:var(--white);
+  border:none;border-radius:8px;padding:10px 22px;font-size:0.875rem;
+  font-weight:700;cursor:pointer;white-space:nowrap;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 0 16px rgba(59,130,246,0.4);
+  transition:all 0.2s;
+}
+.hero-btn:hover{box-shadow:0 0 24px rgba(59,130,246,0.6);transform:scale(1.02)}
+.hero-meta{
+  display:flex;align-items:center;justify-content:center;gap:24px;
+  margin-top:16px;flex-wrap:wrap;animation:fadeUp 0.6s 0.32s ease both;
+}
+.hero-meta-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.78rem;color:var(--text3);font-weight:500;
+}
+.hero-meta-icon{color:var(--green);font-size:0.75rem}
+.hero-success{display:none;color:var(--green);font-size:0.95rem;font-weight:600;margin-top:16px}
+
+/* ─── LOGOS ─── */
+.logos-section{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:24px 40px;
+  display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
+}
+.logos-label{font-size:0.75rem;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.1em;white-space:nowrap}
+.logos-divider{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.logos-list{display:flex;gap:36px;flex-wrap:wrap;justify-content:center}
+.logo-co{font-size:0.88rem;font-weight:700;color:var(--text3);letter-spacing:-0.01em}
+
+/* ─── STATS BAR ─── */
+.stats-bar{
+  position:relative;z-index:1;
+  max-width:960px;margin:0 auto;padding:0 40px;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background:var(--surface);margin:64px 0;
+}
+.stat-item{
+  padding:32px 28px;border-right:1px solid var(--border);
+  transition:background 0.2s;
+}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:var(--surface2)}
+.stat-num{
+  font-size:2.4rem;font-weight:800;letter-spacing:-0.04em;
+  background:linear-gradient(135deg,#60a5fa,#06b6d4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;margin-bottom:8px;
+}
+.stat-label{font-size:0.85rem;color:var(--text2);font-weight:500}
+.stat-sub{font-size:0.75rem;color:var(--text3);margin-top:4px}
+
+/* ─── SECTIONS ─── */
+.section{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:80px 40px}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;
+  color:var(--blue-bright);margin-bottom:16px;
+}
+.sec-tag::before{content:'';width:16px;height:2px;background:var(--blue);border-radius:2px}
+.sec-h{
+  font-size:clamp(1.9rem,3.8vw,3rem);font-weight:800;
+  letter-spacing:-0.035em;line-height:1.1;color:var(--white);margin-bottom:16px;
+}
+.sec-h .accent{
+  background:linear-gradient(135deg,#60a5fa,#06b6d4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sec-sub{font-size:1rem;color:var(--text2);max-width:480px;line-height:1.75;font-weight:400}
+
+/* ─── PROBLEM ─── */
+.problem-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:40px;
+  align-items:start;margin-top:56px;
+}
+.problem-left p{font-size:0.95rem;color:var(--text2);line-height:1.8;margin-bottom:20px}
+.cost-box{
+  background:linear-gradient(135deg,var(--surface2),var(--surface));
+  border:1px solid var(--border2);border-radius:12px;padding:24px;
+  margin-top:8px;position:relative;overflow:hidden;
+}
+.cost-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+}
+.cost-box-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px}
+.cost-box-num{font-size:2rem;font-weight:800;letter-spacing:-0.03em;color:var(--white);line-height:1}
+.cost-box-sub{font-size:0.75rem;color:var(--text3);margin-top:6px}
+
+.prob-cards{display:flex;flex-direction:column;gap:12px}
+.prob-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.prob-card:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.prob-card-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.prob-ic{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.prob-ic.r{background:rgba(239,68,68,0.1)}
+.prob-ic.y{background:rgba(245,158,11,0.1)}
+.prob-ic.b{background:rgba(59,130,246,0.1)}
+.prob-card h3{font-size:0.9rem;font-weight:700;color:var(--white)}
+.prob-card p{font-size:0.82rem;color:var(--text2);line-height:1.65}
+
+/* ─── HOW IT WORKS ─── */
+.how-bg{
+  position:relative;z-index:1;
+  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.how-steps{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:52px;
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.how-step{
+  padding:28px 22px;border-right:1px solid var(--border);
+  background:var(--surface);position:relative;overflow:hidden;
+  transition:background 0.2s;
+}
+.how-step:hover{background:var(--surface2)}
+.how-step:last-child{border-right:none}
+.how-step::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transform:scaleX(0);transform-origin:left;transition:transform 0.3s;
+}
+.how-step:hover::after{transform:scaleX(1)}
+.step-n{
+  font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--blue);margin-bottom:16px;
+}
+.how-step h3{font-size:0.9rem;font-weight:700;color:var(--white);margin-bottom:8px}
+.how-step p{font-size:0.8rem;color:var(--text2);line-height:1.65}
+
+/* ─── DASHBOARD MOCKUP ─── */
+.mock-outer{
+  margin-top:52px;border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,0.5),0 0 0 1px var(--border);
+}
+.mock-bar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 18px;display:flex;align-items:center;gap:8px;
+}
+.md{width:11px;height:11px;border-radius:50%}
+.md.r{background:#ff5f57}.md.y{background:#febc2e}.md.g{background:#28c840}
+.mock-url{
+  margin-left:8px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:6px;padding:4px 14px;font-size:0.72rem;color:var(--text3);
+  flex:1;max-width:280px;
+}
+.mock-body{padding:24px;background:var(--bg2)}
+
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.dash-h{font-size:1.05rem;font-weight:700;color:var(--white)}
+.dash-tag{
+  font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:6px;
+  background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);color:var(--blue-bright);
+}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px;position:relative;overflow:hidden;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--top-color,var(--blue));opacity:0.6;
+}
+.kpi.g{--top-color:var(--green)}
+.kpi.r{--top-color:var(--red)}
+.kpi.b{--top-color:var(--blue)}
+.kpi.y{--top-color:var(--yellow)}
+.kpi-l{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:6px}
+.kpi-v{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;line-height:1}
+.kpi.g .kpi-v{color:var(--green)}
+.kpi.r .kpi-v{color:var(--red)}
+.kpi.b .kpi-v{color:var(--blue-bright)}
+.kpi.y .kpi-v{color:var(--yellow)}
+.kpi-s{font-size:0.68rem;color:var(--text3);margin-top:4px}
+
+.tbl-head{
+  display:grid;grid-template-columns:1fr 110px 100px 90px;
+  padding:8px 12px;font-size:0.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;color:var(--text3);
+  border-bottom:1px solid var(--border);margin-bottom:4px;
+}
+.tbl-row{
+  display:grid;grid-template-columns:1fr 110px 100px 90px;
+  padding:12px;border-radius:8px;align-items:center;transition:background 0.15s;
+}
+.tbl-row:hover{background:var(--surface)}
+.tbl-row.alert{
+  background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);margin:3px 0;
+}
+.tbl-row.alert:hover{background:rgba(239,68,68,0.09)}
+.cn{font-size:0.875rem;font-weight:600;color:var(--white)}
+.cd{font-size:0.72rem;color:var(--text3);margin-top:2px}
+.stars-r{display:flex;gap:2px;font-size:0.78rem}
+.son{color:var(--yellow)}.soff{color:var(--border2)}
+.badge{font-size:0.68rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block}
+.badge.ok{background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)}
+.badge.warn{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.badge.mid{background:rgba(245,158,11,0.1);color:var(--yellow);border:1px solid rgba(245,158,11,0.2)}
+.trend-v{font-size:0.8rem;font-weight:600}
+
+/* ─── FEATURES ─── */
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px;
+}
+.feat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px;
+  transition:border-color 0.2s,box-shadow 0.2s,transform 0.2s;
+  position:relative;overflow:hidden;
+}
+.feat-card:hover{
+  border-color:var(--border2);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3),0 0 0 1px rgba(59,130,246,0.1);
+  transform:translateY(-2px);
+}
+.feat-icon{
+  width:40px;height:40px;border-radius:10px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+}
+.feat-icon.blue{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.2)}
+.feat-icon.cyan{background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.2)}
+.feat-icon.green{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.2)}
+.feat-icon.purple{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.2)}
+.feat-icon.red{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2)}
+.feat-icon.yellow{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2)}
+.feat-card h3{font-size:0.9rem;font-weight:700;color:var(--white);margin-bottom:8px}
+.feat-card p{font-size:0.82rem;color:var(--text2);line-height:1.65}
+
+/* ─── PRICING ─── */
+.pricing-bg{
+  position:relative;z-index:1;
+  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.pricing-cards{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-top:52px;max-width:680px;
+}
+.price-c{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:32px;position:relative;overflow:hidden;
+  transition:box-shadow 0.2s,transform 0.2s;
+}
+.price-c:hover{box-shadow:0 8px 32px rgba(0,0,0,0.4);transform:translateY(-2px)}
+.price-c.hot{
+  border-color:rgba(59,130,246,0.4);
+  background:linear-gradient(135deg,rgba(59,130,246,0.08),var(--surface));
+}
+.price-c.hot::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+}
+.hot-badge{
+  position:absolute;top:16px;right:16px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:var(--white);font-size:0.65rem;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;padding:4px 10px;border-radius:100px;
+}
+.p-tier{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:16px}
+.p-amount{font-size:3rem;font-weight:800;letter-spacing:-0.04em;color:var(--white);line-height:1}
+.p-amount sup{font-size:1.2rem;vertical-align:super}
+.p-period{font-size:0.82rem;color:var(--text2);margin:6px 0 24px}
+.p-sep{border:none;border-top:1px solid var(--border);margin:0 0 20px}
+.p-feats{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.p-feats li{font-size:0.84rem;color:var(--text2);display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.p-check{color:var(--green);font-size:0.8rem;flex-shrink:0;margin-top:2px}
+.btn-outline{
+  width:100%;border:1px solid var(--border2);background:transparent;color:var(--text);
+  font-size:0.875rem;font-weight:600;padding:12px;border-radius:9px;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.15s;
+}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue-bright)}
+.btn-prim{
+  width:100%;border:none;
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  color:var(--white);font-size:0.875rem;font-weight:700;padding:12px;border-radius:9px;
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 0 20px rgba(59,130,246,0.3);transition:all 0.2s;
+}
+.btn-prim:hover{box-shadow:0 0 30px rgba(59,130,246,0.5);transform:translateY(-1px)}
+
+/* ─── TESTIMONIALS ─── */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+.testi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.testi:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.t-stars{font-size:0.82rem;margin-bottom:14px;letter-spacing:2px}
+.t-q{font-size:0.875rem;color:var(--text2);line-height:1.75;margin-bottom:20px}
+.t-author{display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--border)}
+.t-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--white)}
+.t-name{font-size:0.85rem;font-weight:600;color:var(--white)}
+.t-role{font-size:0.72rem;color:var(--text3)}
+
+/* ─── FAQ ─── */
+.faq-wrap{margin-top:48px;max-width:640px;display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.faq-row{border-bottom:1px solid var(--border)}
+.faq-row:last-child{border-bottom:none}
+.faq-btn{
+  width:100%;background:var(--surface);border:none;padding:18px 22px;
+  text-align:left;font-size:0.88rem;font-weight:600;color:var(--text);
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background 0.15s;
+}
+.faq-btn:hover{background:var(--surface2)}
+.faq-ic{color:var(--text3);font-size:0.8rem;transition:transform 0.2s}
+.faq-row.open .faq-ic{transform:rotate(180deg)}
+.faq-row.open .faq-btn{color:var(--blue-bright)}
+.faq-body{display:none;padding:0 22px 18px;font-size:0.84rem;color:var(--text2);line-height:1.75;background:var(--surface)}
+.faq-row.open .faq-body{display:block}
+
+/* ─── CTA FINAL ─── */
+.cta-final{
+  position:relative;z-index:1;
+  text-align:center;padding:100px 40px;overflow:hidden;
+}
+.cta-final::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:400px;
+  background:radial-gradient(ellipse,rgba(59,130,246,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-final h2{
+  font-size:clamp(2.2rem,4.5vw,3.6rem);font-weight:800;
+  letter-spacing:-0.04em;color:var(--white);margin-bottom:16px;line-height:1.1;
+}
+.cta-final p{font-size:1rem;color:var(--text2);margin-bottom:40px;font-weight:400}
+.cta-form{display:inline-flex;gap:8px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:6px;max-width:480px;width:100%}
+.cta-inp{flex:1;background:transparent;border:none;outline:none;font-size:0.9rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;padding:10px 14px}
+.cta-inp::placeholder{color:var(--text3)}
+.cta-sbm{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);color:var(--white);border:none;
+  border-radius:8px;padding:10px 22px;font-size:0.875rem;font-weight:700;cursor:pointer;
+  white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 0 16px rgba(59,130,246,0.4);transition:all 0.2s;
+}
+.cta-sbm:hover{box-shadow:0 0 24px rgba(59,130,246,0.6);transform:scale(1.02)}
+.cta-note2{font-size:0.75rem;color:var(--text3);margin-top:14px}
+.cta-ok{display:none;color:var(--green);font-size:0.95rem;font-weight:600;margin-top:16px}
+
+/* ─── FOOTER ─── */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);padding:28px 40px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+.footer-logo{
+  font-size:1rem;font-weight:800;
+  background:linear-gradient(135deg,#60a5fa,#06b6d4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+footer p{font-size:0.78rem;color:var(--text3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:0.78rem;color:var(--text3);text-decoration:none;transition:color 0.15s}
+.footer-links a:hover{color:var(--text2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.65s ease,transform 0.65s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:0.1s}.reveal-d2{transition-delay:0.2s}.reveal-d3{transition-delay:0.3s}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .hero{padding:110px 20px 80px}
+  .hero-form{flex-direction:column;max-width:100%}
+  .problem-grid{grid-template-columns:1fr}
+  .how-steps{grid-template-columns:1fr 1fr}
+  .how-step{border-right:none;border-bottom:1px solid var(--border)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .tbl-head,.tbl-row{grid-template-columns:1fr 100px 90px}
+  .tbl-row>*:last-child,.tbl-head>*:last-child{display:none}
+  .pricing-cards{grid-template-columns:1fr;max-width:380px}
+  .testi-grid{grid-template-columns:1fr}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .stat-item{border-right:none;border-bottom:1px solid var(--border)}
+  .stat-item:last-child{border-bottom:none}
+  .section{padding:64px 20px}
+  .cta-form{flex-direction:column}
+  footer{flex-direction:column;text-align:center}
+  .logos-section{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="bg-grid"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">ClientPulse</div>
+  <div class="nav-links">
+    <a href="#how" class="nav-link">Fonctionnement</a>
+    <a href="#features" class="nav-link">Fonctionnalités</a>
+    <a href="#pricing" class="nav-link">Tarifs</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-ghost" onclick="scrollCTA()">Se connecter</button>
+    <button class="nav-cta" onclick="scrollCTA()">Accès beta gratuit →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="pulse-dot"></span>
+    Bêta ouverte — 30 jours gratuits, sans carte
+  </div>
+  <h1>Ne perdez plus<br/>de clients<br/><span class="grad">sans le savoir.</span></h1>
+  <p class="hero-sub">ClientPulse envoie des sondages courts à vos clients chaque mois et vous alerte quand un compte montre des signaux d'insatisfaction — avant qu'il ne parte.</p>
+  <div class="hero-form-wrap">
+    <div class="hero-form" id="hf">
+      <input class="hero-input" type="email" id="he" placeholder="votre@agence.fr"/>
+      <button class="hero-btn" onclick="doSignup('he','hf','hs','hn')">Démarrer gratuitement →</button>
+    </div>
+    <div class="hero-meta" id="hn">
+      <span class="hero-meta-item"><span class="hero-meta-icon">✓</span> Aucune carte requise</span>
+      <span class="hero-meta-item"><span class="hero-meta-icon">✓</span> Données en France</span>
+      <span class="hero-meta-item"><span class="hero-meta-icon">✓</span> Annulable à tout moment</span>
+    </div>
+    <p class="hero-success" id="hs">✓ Reçu. Vous recevrez un email dans l'heure pour accéder à la beta.</p>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos-section">
+  <span class="logos-label">Utilisé par</span>
+  <div class="logos-divider"></div>
+  <div class="logos-list">
+    <span class="logo-co">Agence Novo</span>
+    <span class="logo-co">StudioKrea</span>
+    <span class="logo-co">DigitalCo Paris</span>
+    <span class="logo-co">WebFactory</span>
+    <span class="logo-co">Pixel & Co</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-grid reveal">
+    <div class="stat-item">
+      <div class="stat-num">80%</div>
+      <div class="stat-label">des clients insatisfaits ne disent rien</div>
+      <div class="stat-sub">Ils partent sans jamais se plaindre</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">68%</div>
+      <div class="stat-label">de taux de réponse aux sondages</div>
+      <div class="stat-sub">Vs 12% en moyenne pour un Google Forms</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">6–24k€</div>
+      <div class="stat-label">coût moyen d'un client perdu</div>
+      <div class="stat-sub">Selon la valeur du contrat annuel</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="section">
+  <div class="reveal">
+    <div class="sec-tag">Le problème</div>
+    <h2 class="sec-h">Vos clients insatisfaits<br/>ne disent rien. <span class="accent">Ils partent.</span></h2>
+  </div>
+  <div class="problem-grid reveal">
+    <div class="problem-left">
+      <p>Une agence gère 15 à 40 clients actifs en simultané. Impossible de garder le lien avec chacun d'eux manuellement. Le résultat est toujours le même.</p>
+      <p>Vous découvrez qu'un client est mécontent le jour où il appelle pour résilier. À ce stade, il est trop tard dans 80% des cas.</p>
+      <div class="cost-box">
+        <div class="cost-box-label">Coût moyen d'un client perdu</div>
+        <div class="cost-box-num">6 000 – 24 000 €</div>
+        <div class="cost-box-sub">selon la valeur du contrat annuel</div>
+      </div>
+    </div>
+    <div class="prob-cards">
+      <div class="prob-card">
+        <div class="prob-card-top"><div class="prob-ic r"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div><h3>Le client silencieux</h3></div>
+        <p>80% des clients insatisfaits ne se plaignent jamais directement. Ils attendent, puis partent vers un concurrent.</p>
+      </div>
+      <div class="prob-card">
+        <div class="prob-card-top"><div class="prob-ic y"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>Le suivi manuel inexistant</h3></div>
+        <p>Google Forms, emails ponctuels… aucun système ne tient dans la durée sans automatisation complète.</p>
+      </div>
+      <div class="prob-card">
+        <div class="prob-card-top"><div class="prob-ic b"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><h3>Zéro donnée pour décider</h3></div>
+        <p>Sans chiffres sur la satisfaction, impossible de savoir quels clients prioriser ou comment améliorer votre service.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg" id="how">
+  <div class="section">
+    <div class="reveal">
+      <div class="sec-tag">Fonctionnement</div>
+      <h2 class="sec-h">En place en 10 minutes.<br/><span class="accent">Le reste tourne seul.</span></h2>
+    </div>
+    <div class="how-steps reveal">
+      <div class="how-step">
+        <div class="step-n">Étape 01</div>
+        <h3>Importez vos clients</h3>
+        <p>CSV ou saisie manuelle. Nom et email suffisent pour démarrer immédiatement.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-n">Étape 02</div>
+        <h3>Configurez la fréquence</h3>
+        <p>Mensuel, trimestriel ou après chaque livraison. Vous choisissez, on s'occupe du reste.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-n">Étape 03</div>
+        <h3>Vos clients répondent</h3>
+        <p>Un email sobre avec 3 questions. Taux de réponse moyen : 68%. Aucune action requise de votre côté.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-n">Étape 04</div>
+        <h3>Vous êtes alerté</h3>
+        <p>Dès qu'un score chute, alerte immédiate avec le verbatim du client pour réagir avant qu'il parte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="section">
+  <div class="reveal">
+    <div class="sec-tag">Le produit</div>
+    <h2 class="sec-h">Un dashboard clair,<br/><span class="accent">pas de bruit.</span></h2>
+    <p class="sec-sub">Tous vos clients, leurs scores et les alertes prioritaires en un seul endroit.</p>
+  </div>
+  <div class="mock-outer reveal">
+    <div class="mock-bar">
+      <div class="md r"></div><div class="md y"></div><div class="md g"></div>
+      <div class="mock-url">app.clientpulse.fr/dashboard</div>
+    </div>
+    <div class="mock-body">
+      <div class="dash-header">
+        <div class="dash-h">Vue d'ensemble — Décembre 2025</div>
+        <div class="dash-tag">● 14 clients actifs</div>
+      </div>
+      <div class="kpis">
+        <div class="kpi g"><div class="kpi-l">Score moyen</div><div class="kpi-v">4.3<span style="font-size:1rem">/5</span></div><div class="kpi-s">↑ +0.2 ce mois</div></div>
+        <div class="kpi r"><div class="kpi-l">Alertes actives</div><div class="kpi-v">2</div><div class="kpi-s">À traiter</div></div>
+        <div class="kpi b"><div class="kpi-l">Taux réponse</div><div class="kpi-v">79%</div><div class="kpi-s">11 / 14</div></div>
+        <div class="kpi y"><div class="kpi-l">À risque</div><div class="kpi-v">2</div><div class="kpi-s">Score &lt; 3/5</div></div>
+      </div>
+      <div class="tbl-head"><span>Client</span><span>Score</span><span>Statut</span><span>Tendance</span></div>
+      <div class="tbl-row"><div><div class="cn">Société Dupont & Fils</div><div class="cd">Il y a 2 jours</div></div><div class="stars-r"><span class="son">★★★★★</span></div><div><span class="badge ok">Satisfait</span></div><div class="trend-v" style="color:var(--green)">↑ +0.4</div></div>
+      <div class="tbl-row alert"><div><div class="cn">Restaurant La Belle Époque</div><div class="cd">Hier</div></div><div class="stars-r"><span class="son">★★</span><span class="soff">★★★</span></div><div><span class="badge warn">⚠ Alerte</span></div><div class="trend-v" style="color:var(--red)">↓ −1.2</div></div>
+      <div class="tbl-row"><div><div class="cn">Garage Leclerc Auto</div><div class="cd">Il y a 3 jours</div></div><div class="stars-r"><span class="son">★★★★</span><span class="soff">★</span></div><div><span class="badge mid">Neutre</span></div><div class="trend-v" style="color:var(--text3)">→ 0.0</div></div>
+      <div class="tbl-row alert"><div><div class="cn">Cabinet Martin RH</div><div class="cd">Aujourd'hui</div></div><div class="stars-r"><span class="son">★</span><span class="soff">★★★★</span></div><div><span class="badge warn">⚠ Alerte</span></div><div class="trend-v" style="color:var(--red)">↓ −2.1</div></div>
+      <div class="tbl-row"><div><div class="cn">Imprimerie Roux</div><div class="cd">Il y a 4 jours</div></div><div class="stars-r"><span class="son">★★★★★</span></div><div><span class="badge ok">Satisfait</span></div><div class="trend-v" style="color:var(--green)">↑ +0.8</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="how-bg" id="features">
+  <div class="section">
+    <div class="reveal">
+      <div class="sec-tag">Fonctionnalités</div>
+      <h2 class="sec-h">Ce que vous obtenez<br/><span class="accent">dès le premier jour.</span></h2>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feat-card">
+        <div class="feat-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <h3>Envoi automatique</h3>
+        <p>Planifiez une fois, les sondages partent selon la fréquence choisie. Rien à faire ensuite.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <h3>Alertes en temps réel</h3>
+        <p>Email ou SMS dès qu'un client passe sous votre seuil. Vous réagissez avant qu'il parte.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <h3>Dashboard de suivi</h3>
+        <p>Scores par client, historiques et tendances mois par mois. Tout pour piloter la relation client.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg></div>
+        <h3>White-label complet</h3>
+        <p>Vos emails partent avec votre nom et votre logo. Vos clients n'ont aucune raison de voir ClientPulse.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h3>Rapport PDF mensuel</h3>
+        <p>Un rapport généré chaque mois automatiquement. Utile pour vos réunions ou votre suivi interne.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon yellow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>RGPD & hébergement FR</h3>
+        <p>Données hébergées en France. Conformité RGPD intégrée. Vous gardez le contrôle de tout.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-bg" id="pricing">
+  <div class="section">
+    <div class="reveal">
+      <div class="sec-tag">Tarifs</div>
+      <h2 class="sec-h">Simple et prévisible.</h2>
+      <p class="sec-sub">Un abonnement mensuel fixe, sans engagement. Ce que vous voyez est ce que vous payez.</p>
+    </div>
+    <div class="pricing-cards reveal">
+      <div class="price-c">
+        <div class="p-tier">Starter</div>
+        <div class="p-amount"><sup>€</sup>49</div>
+        <div class="p-period">par mois · jusqu'à 25 clients</div>
+        <hr class="p-sep"/>
+        <ul class="p-feats">
+          <li><span class="p-check">✓</span>Envois automatiques mensuels</li>
+          <li><span class="p-check">✓</span>Dashboard complet</li>
+          <li><span class="p-check">✓</span>Alertes email</li>
+          <li><span class="p-check">✓</span>Rapport PDF mensuel</li>
+          <li><span class="p-check">✓</span>White-label basique</li>
+        </ul>
+        <button class="btn-outline" onclick="scrollCTA()">Commencer gratuitement</button>
+      </div>
+      <div class="price-c hot">
+        <div class="hot-badge">Recommandé</div>
+        <div class="p-tier">Pro</div>
+        <div class="p-amount"><sup>€</sup>99</div>
+        <div class="p-period">par mois · clients illimités</div>
+        <hr class="p-sep"/>
+        <ul class="p-feats">
+          <li><span class="p-check">✓</span>Tout Starter inclus</li>
+          <li><span class="p-check">✓</span>Clients illimités</li>
+          <li><span class="p-check">✓</span>Alertes SMS en temps réel</li>
+          <li><span class="p-check">✓</span>Fréquence personnalisable</li>
+          <li><span class="p-check">✓</span>White-label complet</li>
+          <li><span class="p-check">✓</span>Accès API + intégrations</li>
+        </ul>
+        <button class="btn-prim" onclick="scrollCTA()">Commencer gratuitement</button>
+      </div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-top:20px">30 jours gratuits sur les deux formules. Aucune carte bancaire requise pour démarrer.</p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="reveal">
+    <div class="sec-tag">Témoignages</div>
+    <h2 class="sec-h">Ce que disent<br/><span class="accent">nos utilisateurs beta.</span></h2>
+  </div>
+  <div class="testi-grid reveal">
+    <div class="testi">
+      <div class="t-stars" style="color:var(--yellow)">★★★★★</div>
+      <p class="t-q">« J'avais un client à 800€/mois qui ne répondait plus. L'alerte est arrivée, je l'ai rappelé le lendemain. Il est encore là. Sans ça j'aurais probablement rien vu venir. »</p>
+      <div class="t-author">
+        <div class="t-av" style="background:linear-gradient(135deg,#3b82f6,#06b6d4)">TM</div>
+        <div><div class="t-name">Thomas M.</div><div class="t-role">Gérant · Agence Nova Digital</div></div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="t-stars" style="color:var(--yellow)">★★★★★</div>
+      <p class="t-q">« On avait un Google Forms qu'on oubliait d'envoyer. Là ça part tout seul, les clients répondent, et j'ai enfin des chiffres à montrer lors de mes bilans trimestriels. »</p>
+      <div class="t-author">
+        <div class="t-av" style="background:linear-gradient(135deg,#10b981,#059669)">SL</div>
+        <div><div class="t-name">Sophie L.</div><div class="t-role">Directrice · Cabinet RH Conseil</div></div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="t-stars" style="color:var(--yellow)">★★★★☆</div>
+      <p class="t-q">« Honnêtement je pensais que mes clients allaient ignorer les emails. En fait non, la moitié répond. Et les retours m'ont aidé à corriger des trucs que je ne voyais pas. »</p>
+      <div class="t-author">
+        <div class="t-av" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">AR</div>
+        <div><div class="t-name">Alexis R.</div><div class="t-role">Fondateur · WebStudio Lyon</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" style="padding-top:0">
+  <div class="reveal">
+    <div class="sec-tag">FAQ</div>
+    <h2 class="sec-h">Questions fréquentes.</h2>
+  </div>
+  <div class="faq-wrap reveal">
+    <div class="faq-row">
+      <button class="faq-btn" onclick="faq(this)">Mes clients verront-ils que c'est un outil tiers ?<span class="faq-ic">▾</span></button>
+      <div class="faq-body">Non. Les emails partent avec votre adresse et votre branding. Vos clients voient uniquement votre nom.</div>
+    </div>
+    <div class="faq-row">
+      <button class="faq-btn" onclick="faq(this)">Combien de temps pour mettre en place ?<span class="faq-ic">▾</span></button>
+      <div class="faq-body">10 minutes. Vous importez vos clients, vous personnalisez le message, c'est tout. Le premier sondage part automatiquement.</div>
+    </div>
+    <div class="faq-row">
+      <button class="faq-btn" onclick="faq(this)">Où sont stockées les données ?<span class="faq-ic">▾</span></button>
+      <div class="faq-body">En France, sur des serveurs conformes au RGPD. Vous restez propriétaire de toutes vos données et de celles de vos clients.</div>
+    </div>
+    <div class="faq-row">
+      <button class="faq-btn" onclick="faq(this)">Je peux annuler quand je veux ?<span class="faq-ic">▾</span></button>
+      <div class="faq-body">Oui, sans condition ni préavis. Accès maintenu jusqu'à la fin de la période en cours.</div>
+    </div>
+    <div class="faq-row">
+      <button class="faq-btn" onclick="faq(this)">Ça fonctionne pour quel type d'entreprise ?<span class="faq-ic">▾</span></button>
+      <div class="faq-body">Toute entreprise B2B avec des clients récurrents : agences web, cabinets de conseil, RH, BTP, maintenance IT, comptabilité, etc.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final" id="cta">
+  <h2>Arrêtez de perdre<br/>des clients en silence.</h2>
+  <p>Rejoignez la beta. 30 jours gratuits, sans carte bancaire.</p>
+  <div class="cta-form" id="cf">
+    <input class="cta-inp" type="email" id="ce" placeholder="votre@email.fr"/>
+    <button class="cta-sbm" onclick="doSignup('ce','cf','cs','cn2')">Démarrer →</button>
+  </div>
+  <p class="cta-note2" id="cn2">Hébergé en France · RGPD · Annulable à tout moment</p>
+  <p class="cta-ok" id="cs">✓ Reçu. Vous recevrez un email dans l'heure pour accéder à la beta.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ClientPulse</div>
+  <p>© 2025 ClientPulse · Fait en France</p>
+  <div class="footer-links">
+    <a href="#">Mentions légales</a>
+    <a href="#">Confidentialité</a>
+    <a href="mailto:contact@clientpulse.fr">contact@clientpulse.fr</a>
+  </div>
+</footer>
+
+<script>
+// Reveal on scroll
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+function doSignup(inp,form,ok,note){
+  const v=document.getElementById(inp).value;
+  if(!v||!v.includes('@')){
+    const el=document.getElementById(inp);
+    el.style.outline='2px solid #ef4444';
+    setTimeout(()=>el.style.outline='',2000);
+    return;
+  }
+  document.getElementById(form).style.display='none';
+  if(document.getElementById(note))document.getElementById(note).style.display='none';
+  document.getElementById(ok).style.display='block';
+}
+
+function scrollCTA(){document.getElementById('cta').scrollIntoView({behavior:'smooth'})}
+
+function faq(btn){
+  const row=btn.closest('.faq-row');
+  const open=row.classList.contains('open');
+  document.querySelectorAll('.faq-row').forEach(r=>r.classList.remove('open'));
+  if(!open)row.classList.add('open');
+}
+</script>
+</body>
+</html>
